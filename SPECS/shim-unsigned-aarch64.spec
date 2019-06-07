@@ -22,7 +22,7 @@ ExclusiveArch:	aarch64
 License:	BSD
 URL:		https://github.com/rhboot/shim
 Source0:	https://github.com/rhboot/shim/releases/download/%{version}/shim-%{version}.tar.bz2
-Source1:	securebootca.cer
+Source1:	centossecureboot001.der
 # currently here's what's in our dbx:
 # nothing.
 Source2:	dbx.esl
@@ -33,6 +33,7 @@ Patch0001:	0001-Make-sure-that-MOK-variables-always-get-mirrored.patch
 Patch0002:	0002-mok-fix-the-mirroring-of-RT-variables.patch
 Patch0003:	0003-mok-consolidate-mirroring-code-in-a-helper-instead-o.patch
 Patch0004:	0004-Make-VLogError-behave-as-expected.patch
+Patch0005:      0005-MokListRT-Fatal.patch
 
 BuildRequires:	elfutils-libelf-devel
 BuildRequires:	git openssl-devel openssl
@@ -131,6 +132,9 @@ cd ..
 %files debugsource -f build-%{efiarch}/debugsource.list
 
 %changelog
+* Tue May 7 2019 Fabian Arrotin <arrfab@centos.org> - 15-2.centos
+- Rolled in CentOS CA for secureboot
+
 * Tue Feb 12 2019 Peter Jones <pjones@redhat.com> - 15-2
 - Fix MoK mirroring issue which breaks kdump without intervention
   Related: rhbz#1668966
