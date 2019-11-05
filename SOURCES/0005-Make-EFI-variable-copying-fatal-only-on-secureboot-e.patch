@@ -1,4 +1,4 @@
-From 9a2dd0a945720634b9f3608c3b3dfb99fafd4465 Mon Sep 17 00:00:00 2001
+From 741c61abba7d5c74166f8d0c1b9ee8001ebcd186 Mon Sep 17 00:00:00 2001
 From: Patrick Uiterwijk <patrick@puiterwijk.org>
 Date: Thu, 6 Dec 2018 10:08:45 +0100
 Subject: [PATCH] Make EFI variable copying fatal only on secureboot enabled
@@ -16,32 +16,32 @@ the error was anything other than EFI_INVALID_PARAMETER.
 
 Signed-off-by: Patrick Uiterwijk <patrick@puiterwijk.org>
 ---
- shim.c | 14 +++++++++++---
- 1 file changed, 11 insertions(+), 3 deletions(-)
+ shim.c | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
 
 diff --git a/shim.c b/shim.c
-index fcc11eb3..89ef0036 100644
+index 7d25ad6fe70..aee4727fe67 100644
 --- a/shim.c
 +++ b/shim.c
-@@ -2632,9 +2632,17 @@ efi_main (EFI_HANDLE passed_image_handle, EFI_SYSTEM_TABLE *passed_systab)
- die:
- 		console_print(L"Something has gone seriously wrong: %s: %r\n",
- 			      msgs[msg], efi_status);
--		msleep(5000000);
--		gRT->ResetSystem(EfiResetShutdown, EFI_SECURITY_VIOLATION,
--				 0, NULL);
+@@ -2639,7 +2639,17 @@ efi_main (EFI_HANDLE passed_image_handle, EFI_SYSTEM_TABLE *passed_systab)
+ 	 * boot-services-only state variables are what we think they are.
+ 	 */
+ 	efi_status = import_mok_state(image_handle);
+-	if (EFI_ERROR(efi_status)) {
++	if (!secure_mode() && efi_status == EFI_INVALID_PARAMETER) {
 +		/*
 +		 * Make copy failures fatal only if secure_mode is enabled, or
 +		 * the error was anything else than EFI_INVALID_PARAMETER.
 +		 * There are non-secureboot firmware implementations that don't
 +		 * reserve enough EFI variable memory to fit the variable.
 +		 */
-+		if (secure_mode() || efi_status != EFI_INVALID_PARAMETER) {
-+			msleep(5000000);
-+			gRT->ResetSystem(EfiResetShutdown, EFI_SECURITY_VIOLATION,
-+					 0, NULL);
-+		}
- 	}
- 
- 	efi_status = shim_init();
++		console_print(L"Importing MOK states has failed: %s: %r\n",
++			      msgs[msg], efi_status);
++		console_print(L"Continuing boot since secure mode is disabled");
++	} else if (EFI_ERROR(efi_status)) {
+ die:
+ 		console_print(L"Something has gone seriously wrong: %s: %r\n",
+ 			      msgs[msg], efi_status);
+-- 
+2.21.0
 
