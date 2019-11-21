@@ -22,7 +22,7 @@ ExclusiveArch:	aarch64
 License:	BSD
 URL:		https://github.com/rhboot/shim
 Source0:	https://github.com/rhboot/shim/releases/download/%{version}/shim-%{version}.tar.bz2
-Source1:	securebootca.cer
+Source1:        centossecureboot001.der
 # currently here's what's in our dbx:
 # nothing.
 Source2:	dbx.esl
@@ -37,6 +37,7 @@ Patch0005:	0005-Make-EFI-variable-copying-fatal-only-on-secureboot-e.patch
 Patch0006:	0006-Make-some-things-dprint-instead-of-console_print.patch
 Patch0007:	0007-shim-Properly-generate-absolute-paths-from-relative-.patch
 Patch0008:	0008-shim-Prevent-shim-to-set-itself-as-a-second-stage-lo.patch
+Patch9999:      0005-MokListRT-Fatal.patch
 
 BuildRequires:	elfutils-libelf-devel
 BuildRequires:	git openssl-devel openssl
