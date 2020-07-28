@@ -16,7 +16,7 @@
 
 Name:		shim-unsigned-aarch64
 Version:	15
-Release:	4%{?dist}
+Release:	6%{?dist}
 Summary:	First-stage UEFI bootloader
 ExclusiveArch:	aarch64
 License:	BSD
@@ -37,6 +37,8 @@ Patch0005:	0005-Make-EFI-variable-copying-fatal-only-on-secureboot-e.patch
 Patch0006:	0006-Make-some-things-dprint-instead-of-console_print.patch
 Patch0007:	0007-shim-Properly-generate-absolute-paths-from-relative-.patch
 Patch0008:	0008-shim-Prevent-shim-to-set-itself-as-a-second-stage-lo.patch
+Patch0009:	0009-Fix-a-use-of-strlen-instead-of-Strlen.patch
+Patch0010:	0010-translate_slashes-don-t-write-to-string-literals.patch
 
 BuildRequires:	elfutils-libelf-devel
 BuildRequires:	git openssl-devel openssl
@@ -135,7 +137,15 @@ cd ..
 %files debugsource -f build-%{efiarch}/debugsource.list
 
 %changelog
-* Fri Jun 07 2019 Javier Martinez Canillas <javierm@redhat.com> 15-4
+* Tue May 26 2020 Javier Martinez Canillas <javierm@redhat.com> - 15-6
+- Fix a shim crash when attempting to netboot
+  Resolves: rhbz#1840036
+
+* Mon May 04 2020 Javier Martinez Canillas <javierm@redhat.com> - 15-5
+- Fix firmware update bug in aarch64 caused by shim ignoring arguments
+  Resolves: rhbz#1817882
+
+* Fri Jun 07 2019 Javier Martinez Canillas <javierm@redhat.com> - 15-4
 - Add a gating.yaml file so the package can be properly gated
   Related: rhbz#1682749
 
